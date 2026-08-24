@@ -9,17 +9,12 @@ library(forecast)
 library(ggplot2)
 library(data.table)
 
-# 2. Read ONLY the 'date' column using fread() to prevent memory crashes
-# (Ensure the CSV is inside the 'data' folder in your repository)
-df <- fread("data/UK_Collisions_10_Years.csv", select = "date")
+# Read the pre-aggregated monthly dataset
+monthly_data <- read.csv("data/UK_Monthly_Collisions_10_Years.csv")
+monthly_data$YearMonth <- as.Date(monthly_data$YearMonth)
 
-# 3. Aggregate the daily data into Monthly totals
-monthly_data <- df %>%
-  mutate(date = ymd(date)) %>%
-  mutate(YearMonth = floor_date(date, "month")) %>%
-  group_by(YearMonth) %>%
-  summarise(Total_Collisions = n()) %>%
-  arrange(YearMonth)
+# Convert to Time Series object (Monthly frequency = 12)
+ts_data <- ts(monthly_data$Total_Collisions, start = c(2015, 1), frequency = 12)
 
 # 4. Convert to a Time Series object (Monthly frequency = 12)
 start_year <- year(min(monthly_data$YearMonth))
@@ -33,7 +28,7 @@ ts_data_clean <- tsclean(ts_data)
 # 6. Descriptive Statistics
 # Calculate seasonal metrics for the group report
 monthly_stats <- monthly_data %>%
-  mutate(Month_Name = month(YearMonth, label = TRUE)) %>%
+  mutate(Month_Name = lubridate::month(YearMonth, label = TRUE)) %>%
   group_by(Month_Name) %>%
   summarise(
     Mean_Collisions = round(mean(Total_Collisions), 0),
@@ -44,7 +39,7 @@ monthly_stats <- monthly_data %>%
 print(monthly_stats)
 
 # Generate seasonal boxplot for the group report
-boxplot(Total_Collisions ~ month(YearMonth, label = TRUE), data = monthly_data,
+boxplot(Total_Collisions ~ lubridate::month(YearMonth, label = TRUE), data = monthly_data,
         main = "Seasonal Variation in UK Road Collisions (10 Years)",
         xlab = "Month", ylab = "Total Collisions", col = "lightblue")
 
