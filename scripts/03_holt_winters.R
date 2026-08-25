@@ -36,6 +36,10 @@ hw_mult
 # gamma = weight on seasonal factor. Values near 1 = heavily reactive to
 # recent data; values near 0 = relies more on historical pattern.
 
+# SSE (sum of squared errors) for each fitted model 
+cat("SSE (Additive):", hw_add$SSE, "\n")
+cat("SSE (Multiplicative):", hw_mult$SSE, "\n")
+
 # ------------------------------------------
 # STEP 3: Residual diagnostics
 # ------------------------------------------
