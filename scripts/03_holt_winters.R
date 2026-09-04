@@ -4,6 +4,11 @@
 
 library(forecast)
 
+# Load the new cleaned training and test data.
+# Run this script from the project root folder.
+train_ts <- readRDS("data/train_ts.rds")
+test_ts  <- readRDS("data/test_ts.rds")
+
 # ------------------------------------------
 # STEP 1: Visual check — additive vs multiplicative seasonality
 # ------------------------------------------
@@ -11,10 +16,6 @@ library(forecast)
 # Multiplicative: seasonal swing grows/shrinks proportionally with the level
 plot(train_ts, main = "Training Series: Monthly Collisions",
      ylab = "Collisions", xlab = "Year")
-# Look at whether the peak-to-trough gap within each year shrinks/grows
-# alongside the overall level. Decide your expectation here BEFORE fitting,
-# then let the accuracy numbers below confirm or overturn it.
-
 # ------------------------------------------
 # STEP 2: Fit both variants (and the unconstrained default for reference)
 # ------------------------------------------
@@ -36,7 +37,7 @@ hw_mult
 # gamma = weight on seasonal factor. Values near 1 = heavily reactive to
 # recent data; values near 0 = relies more on historical pattern.
 
-# SSE (sum of squared errors) for each fitted model 
+# SSE (sum of squared errors) for each fitted model
 cat("SSE (Additive):", hw_add$SSE, "\n")
 cat("SSE (Multiplicative):", hw_mult$SSE, "\n")
 
@@ -45,6 +46,7 @@ cat("SSE (Multiplicative):", hw_mult$SSE, "\n")
 # ------------------------------------------
 checkresiduals(hw_add)
 checkresiduals(hw_mult)
+
 # roughly normal histogram, and a Ljung-Box test p-value > 0.05
 # (fails to reject "residuals are independent" = good, model captured the structure)
 
@@ -57,16 +59,19 @@ fc_add  <- forecast(hw_add,  h = h)
 fc_mult <- forecast(hw_mult, h = h)
 
 cat("\n--- Additive Holt-Winters accuracy ---\n")
+
 print(accuracy(fc_add, test_ts))
 
 cat("\n--- Multiplicative Holt-Winters accuracy ---\n")
+
 print(accuracy(fc_mult, test_ts))
 
-# Test set RMSE:  Additive = 642.58   |  Multiplicative = 632.60
-# Test set MAE:   Additive = 570.81   |  Multiplicative = 550.43
-# Test set MAPE:  Additive = 6.61%    |  Multiplicative = 6.28%
-# Theil's U:      Additive = 0.935    |  Multiplicative = 0.906
-# --> Multiplicative wins on every metric. Confirmed as the chosen final model.
+# Results using the new cleaned data:
+# Test set RMSE:  Additive = 608.63   |  Multiplicative = 538.21
+# Test set MAE:   Additive = 505.33   |  Multiplicative = 429.99
+# Test set MAPE:  Additive = 5.85%    |  Multiplicative = 4.89%
+# Theil's U:      Additive = 0.901    |  Multiplicative = 0.787
+# --> Multiplicative wins on every reported test metric.
 
 # ------------------------------------------
 # STEP 5: Plot forecast vs actual (multiplicative — the winning model)
