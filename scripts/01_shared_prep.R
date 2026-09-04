@@ -54,6 +54,9 @@ monthly_stats <- monthly_data %>%
   )
 print(monthly_stats)
 
+# Export the descriptive statistics table for the report
+write.csv(monthly_stats, "data/descriptive_statistics.csv", row.names = FALSE)
+
 # Generate seasonal boxplot on the CLEAN data
 boxplot(Cleaned_Collisions ~ lubridate::month(YearMonth, label = TRUE), data = monthly_data,
         main = "Seasonal Variation in UK Road Collisions (Cleaned)",
