@@ -35,14 +35,14 @@ manual_model <- arima(train_ts, order=c(0,1,0), seasonal=list(order=c(0,1,1), pe
 # 8. Check the model summary to extract the AIC value
 summary(manual_model)
 
-# 9. Run auto.arima to find the algorithmic champion
+# 9. Run auto.arima to find the algorithmic winner
 # Use trace=TRUE to see all the models it tests
 auto_model <- auto.arima(train_ts, ic="aic", trace=TRUE)
 
 # 10. View the final summary of the auto model
 summary(auto_model)
 
-# 11. Diagnostic checking of the champion manual model
+# 11. Diagnostic checking of the winning manual model
 checkresiduals(manual_model)
 
 # 12. Load the unseen testing dataset
